@@ -7,8 +7,16 @@ constexpr float PI = 3.1415926f;
 constexpr float alphamin = 0.0001f;
 constexpr float clearcoat_eta = 1.5f;
 
-#define valCheck(x, ... ) x
+#define VALCHECKS
 
+#ifdef VALCHECKS
+#define valCheck(...) _valCheck(__VA_ARGS__)
+#else VALCHECKS
+#define valCheck(v, ...) (v) 
+#endif 
+
+__host__ __device__ float _valCheck(float v, const char* name, float defv = 0.0f);
+__host__ __device__ glm::vec3 _valCheck(glm::vec3 v, const char* name, glm::vec3 defv = glm::vec3(0));
 
 struct DisneyBrdf
 {

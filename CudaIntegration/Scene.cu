@@ -101,7 +101,7 @@ __device__ HitInfo Scene::getHit(Ray ray) const
 	{
 		Sphere& sphere = sspheres[i];
 		currhit = sphere.getHit(ray);
-		if (currhit.hit && (!(hit.hit) || (currhit.dist < hit.dist)))
+		if (currhit.hit && currhit.dist > HIT_TOLERANCE && (!(hit.hit) || (currhit.dist < hit.dist)))
 		{
 			hit = currhit;
 		}
@@ -110,7 +110,7 @@ __device__ HitInfo Scene::getHit(Ray ray) const
 	{
 		Plane& plane = splanes[i];
 		currhit = plane.getHit(ray);
-		if (currhit.hit && (!(hit.hit) || (currhit.dist < hit.dist)))
+		if (currhit.hit && currhit.dist > HIT_TOLERANCE && (!(hit.hit) || (currhit.dist < hit.dist)))
 		{
 			hit = currhit;
 		}
@@ -119,7 +119,7 @@ __device__ HitInfo Scene::getHit(Ray ray) const
 	{
 		Rect& rect = srects[i];
 		currhit = rect.getHit(ray);
-		if (currhit.hit && (!(hit.hit) || (currhit.dist < hit.dist)))
+		if (currhit.hit && currhit.dist > HIT_TOLERANCE &&  (!(hit.hit) || (currhit.dist < hit.dist)))
 		{
 			hit = currhit;
 		}

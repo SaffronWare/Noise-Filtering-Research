@@ -7,7 +7,7 @@
 #include <cstdlib>
 
 #define MAX_TRACE_STEPS 10
-#define STEPS_PER_PASS 100
+#define STEPS_PER_PASS 5000
 
 struct RenderData
 {

@@ -4,6 +4,7 @@
 #include "Ray.cuh"
 
 #define MAX_HIT_DIST 100
+#define HIT_TOLERANCE 0.001f
 
 struct HitInfo;
 

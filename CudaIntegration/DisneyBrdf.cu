@@ -3,6 +3,40 @@
 
 using namespace glm;
 
+__host__ __device__ float _valCheck(float v, const char* name, float defv)
+{
+	if (isnan(v) || isinf(v))
+	{
+#ifdef VALCHECKS
+		printf("-------------------\n");
+		printf("NOVAL AT %s\n", name);
+		printf("%e\n", v);
+		printf("-------------------\n");
+#endif
+
+		return defv;
+	}
+	return v;
+}
+
+__host__ __device__ glm::vec3 _valCheck(glm::vec3 v, const char* name, glm::vec3 defv)
+{
+	if (glm::any(glm::isinf(v)) || glm::any(glm::isnan(v)))
+	{
+#ifdef VALCHECKS
+		printf("-------------------\n");
+		printf("NOVAL AT %s\n", name);
+		printf("%e\n", v.x);
+		printf("%e\n", v.y);
+		printf("%e\n", v.z);
+		printf("-------------------\n");
+#endif
+
+		return defv;
+	}
+	return v;
+}
+
 __device__ glm::vec3 DisneyBrdf::EvaluateBrdf(glm::vec3 inDir, glm::vec3 outDir, glm::vec3 normal)
 {
 	in = inDir;
