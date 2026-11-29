@@ -6,8 +6,8 @@
 
 #include <cstdlib>
 
-#define MAX_TRACE_STEPS 5
-#define STEPS_PER_PASS 1000
+#define MAX_TRACE_STEPS 10
+#define STEPS_PER_PASS 100
 
 struct RenderData
 {
@@ -20,6 +20,7 @@ struct RenderData
 	RenderData();
 	~RenderData();
 	RenderData(RenderData&& other);
+	RenderData& operator=(RenderData&& other);
 	RenderData(const RenderData& other) = delete;
 	RenderData& operator=(const RenderData& other) = delete;
 
@@ -35,6 +36,6 @@ struct RenderConfig
 	Scene scene;
 };
 
-__global__ void renderPassKernel(RenderData* data, RenderConfig config);
+__global__ void renderPassKernel(RenderData* data, RenderConfig config, uint32_t seed, int frame, float* prev);
 
-RenderData render(RenderConfig config);
+RenderData render(RenderConfig config, int frame = 0, RenderData* prev = nullptr);

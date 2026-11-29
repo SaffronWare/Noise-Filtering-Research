@@ -22,7 +22,7 @@ float Analysis::ComputeSSE(const Renderer::RenderOutput& render, const Renderer:
 
 Renderer::RenderOutput Analysis::sampleConvergence(unsigned int max_iter, unsigned int sample_step, std::string path)
 {
-	std::ofstream outFile(path);
+	std::ofstream outFile(path + ".txt");
 
 	if (outFile.is_open())
 	{
@@ -39,7 +39,7 @@ Renderer::RenderOutput Analysis::sampleConvergence(unsigned int max_iter, unsign
 		for (int i = 1; i < max_iter; i++)
 		{
 
-			std::cout << "----------------------\n PROGRESS " << 100.0f * i / (float)max_iter << "%" << "\n";
+			std::cout << "----------------------\n PROGRESS " << 100.0f * i / (float)(max_iter-1) << "%" << "\n";
 			outFile << (i +1) * sample_step << " ";
 			curr = Renderer::cumulativeRender(prev, i);
 			std::cout << "COMPUTED RENDER" << std::endl;
@@ -73,7 +73,7 @@ Renderer::RenderOutput Analysis::sampleConvergence(unsigned int max_iter, unsign
 			i += 1;
 		}
 
-		Exporter::RenderToPPM(prev, path + "finalRender");
+		Exporter::RenderToPPM(prev, path + "render.ppm");
 		
 		return prev;
 

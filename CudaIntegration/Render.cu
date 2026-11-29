@@ -2,18 +2,14 @@
 
 void RenderData::alloc()
 {
-	std::cout << "constructor check: " << data << std::endl;
-	std::cout << "try to dealloc\n" << std::endl;
 	dealloc();
 	CUDA_CHECK(cudaMallocManaged(&data, 3 * width * height * sizeof(float)));
 }
 
 void RenderData::dealloc()
 {
-	std::cout << data << std::endl;
 	if (data != nullptr)
 	{
-		std::cout << "data was not nullptr: " << data << " " << (data == nullptr) << std::endl;
 		CUDA_CHECK(cudaFree(data));
 	}
 	data = nullptr;
@@ -23,7 +19,6 @@ RenderData::RenderData() {}
 
 RenderData::~RenderData()
 {
-	std::cout << "try to delete\n";
 	dealloc();
 }
 
@@ -36,8 +31,19 @@ RenderData::RenderData(RenderData&& other)
 
 }
 
-__global__ void renderPassKernel(float* data, RenderConfig config, uint32_t seed)
+RenderData& RenderData::operator=(RenderData&& other)
 {
+	width = other.width;
+	height = other.height;
+	data = other.data;
+	other.data = nullptr;
+	return *this;
+}
+
+__global__ void renderPassKernel(float* data, RenderConfig config, uint32_t seed, int frame, float* prev)
+{
+	
+
 	int width = config.width;
 	int height = config.height;
 	int ix = blockIdx.x * blockDim.x + threadIdx.x;
@@ -49,9 +55,28 @@ __global__ void renderPassKernel(float* data, RenderConfig config, uint32_t seed
 
 	// cannot do recursion anymore ll.
 
+
 	if (ix < width && iy < height)
 	{
 		int widx = ix + iy * width;
+
+		
+		float prev_red = 0.0f;
+		float prev_green = 0.0f;
+		float prev_blue = 0.0f;
+		if (prev == nullptr || frame == 0)
+		{
+
+			prev = nullptr;
+			frame = 0;
+		}
+		else
+		{
+			prev_red = frame * prev[3 * widx];
+			prev_green = frame * prev[3 * widx + 1];
+			prev_blue = frame * prev[3 * widx + 2];
+		}
+		
 
 		float u = (ix - 0.5f * (width - 1)) / (float)(height - 1);
 		float v = (float)(iy) / (float)(height - 1) - 0.5f;
@@ -95,24 +120,31 @@ __global__ void renderPassKernel(float* data, RenderConfig config, uint32_t seed
 			ray = init;
 		}
 		pixel_color /= (float)(STEPS_PER_PASS);
-		data[3 * widx + 0] = pixel_color.x;
-		data[3 * widx + 1] = pixel_color.y;
-		data[3 * widx + 2] = pixel_color.z;
+		data[3 * widx + 0] =( prev_red + pixel_color.x) / ((float)frame + 1.0f);
+		data[3 * widx + 1] =( prev_green + pixel_color.y) / ((float)frame + 1.0f);
+		data[3 * widx + 2] =( prev_blue + pixel_color.z) / ((float)frame + 1.0f);
 	}
 }
 
 
 
 
-RenderData render(RenderConfig config)
+RenderData render(RenderConfig config, int frame, RenderData* prev)
 {
+
+	float* pdata = nullptr;
+	if (prev != nullptr)
+	{
+		pdata = prev->data;
+	}
+
 	RenderData data;
 	data.width = config.width;
 	data.height = config.height;
 	data.alloc();
 
-	const static int num_threads_per_block_x = 32;
-	const static int num_threads_per_block_y = 1;
+	const static int num_threads_per_block_x = 16;
+	const static int num_threads_per_block_y = 16;
 
 	dim3 threads(num_threads_per_block_x, num_threads_per_block_y);
 	dim3 blocks((config.width + num_threads_per_block_x - 1) / num_threads_per_block_x,
@@ -120,7 +152,7 @@ RenderData render(RenderConfig config)
 
 
 	
-	renderPassKernel <<<blocks, threads>>> (data.data, config, rand());
+	renderPassKernel <<<blocks, threads>>> (data.data, config, rand(), frame, pdata);
 	CUDA_CHECK(cudaGetLastError());
 	CUDA_CHECK(cudaDeviceSynchronize());
 

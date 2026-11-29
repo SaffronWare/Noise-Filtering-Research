@@ -1,6 +1,6 @@
 #include "Camera.h"
 
-glm::mat4 Camera::getOrientation()
+glm::mat3 Camera::getOrientation()
 {
 	return orientation;
 }
