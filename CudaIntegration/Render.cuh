@@ -7,7 +7,9 @@
 #include <cstdlib>
 
 #define MAX_TRACE_STEPS 10
-#define STEPS_PER_PASS 5000
+#define STEPS_PER_PASS 1000
+#define IMPORTANCE_SAMPLING
+
 
 struct RenderData
 {
@@ -37,5 +39,6 @@ struct RenderConfig
 };
 
 __global__ void renderPassKernel(RenderData* data, RenderConfig config, uint32_t seed, int frame, float* prev);
+__device__ glm::vec4 sample(HitInfo info, glm::vec3 inDirOutwardFacing, uint32_t& state);
 
 RenderData render(RenderConfig config, int frame = 0, RenderData* prev = nullptr);

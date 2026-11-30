@@ -1,5 +1,52 @@
 #include "Render.cuh"
 
+#ifndef IMPORTANCE_SAMPLING
+__device__ glm::vec4 sample(HitInfo info, glm::vec3 inDirOutwardFacing, uint32_t& state)
+{
+	return glm::vec4(randomHemisphere(state,info.n), 0.5f / MPI);
+}
+#else
+__device__ glm::vec4 sample(HitInfo info, glm::vec3 outDirInwardFacing, uint32_t& state)
+{
+	glm::vec3 rnd_dir = randomHemisphere(state, info.n);
+
+	float alpha = 0.5f;
+	float beta = 0.75f;
+	float gamma = 0.75f;
+
+	float bias = 1.0f +  alpha * info.mat.clearcoat + beta * info.mat.mettalic + gamma * (1.0f - info.mat.roughness);
+
+	// only issues arise when phi is close to 0,  so we can have some tolerance.
+
+	glm::vec3 reflected_dir = glm::reflect(outDirInwardFacing, info.n);
+	if (glm::dot(reflected_dir, rnd_dir) < 0.9999f)
+	{
+	
+		const float precision = 10000000;
+
+		float phi = acosf(roundf(glm::dot(rnd_dir, reflected_dir) * precision) / precision);
+		glm::vec3 theta_comp = rnd_dir - cosf(phi) * reflected_dir;
+
+
+		float lambda = MPI - acosf(glm::round(glm::dot(reflected_dir, theta_comp)* precision) / precision);
+		
+		float new_phi = lambda * glm::sign(phi) * glm::pow(glm::abs(phi / lambda), bias);
+		float pdf = 0.5f * sinf(phi) * glm::pow(glm::abs(lambda / phi), bias - 1.0f) / sinf(new_phi) / MPI / bias;
+
+		glm::vec3 new_dir = theta_comp * sinf(new_phi) / sinf(phi) + reflected_dir * cosf(new_phi);
+		//printf("length: %f", glm::length(new_dir));
+		return glm::vec4(new_dir, pdf);
+	}
+	else
+	{
+		// infinite probability so ideaally we need to discord this and try again?
+		// ???
+		return glm::vec4(reflected_dir, 1.0f);
+	}
+
+}
+#endif
+
 void RenderData::alloc()
 {
 	dealloc();
@@ -106,12 +153,15 @@ __global__ void renderPassKernel(float* data, RenderConfig config, uint32_t seed
 				}
 
 
-				glm::vec3 new_dir = randomHemisphere(state, currhit.n);
+				glm::vec4 new_dir_and_pdf = sample(currhit, ray.direction, state);
+				glm::vec3 new_dir = glm::vec3(new_dir_and_pdf.x, new_dir_and_pdf.y, new_dir_and_pdf.z);
+				float pdf = new_dir_and_pdf.w;
+
 
 
 				pixel_color += currhit.mat.emissionColor * currhit.mat.emissionStrength * current_ray_tint; // with recursion, pixelcolor = l0 + c0 * (l1 + c1 * (l2 + c2  l3 +
 
-				current_ray_tint *= currhit.mat.BRDF(new_dir, -ray.direction, currhit.n) * glm::dot(new_dir, currhit.n) * (2.0f * MPI);
+				current_ray_tint *= currhit.mat.BRDF(new_dir, -ray.direction, currhit.n) * glm::dot(new_dir, currhit.n) / pdf;
 
 				ray.direction = new_dir;
 				ray.position = currhit.p + currhit.n * 0.00001f;

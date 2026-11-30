@@ -160,7 +160,7 @@ __device__ glm::vec3 DisneyBrdf::Clearcoat()
 		PI * std::logf(alphac * alphac) * (1.0f + (alphac * alphac - 1.0f) * hl.z * hl.z)
 		);
 	Gc = GC(inl) * GC(outl);
-	return valCheck(glm::vec3(1.0f) * 4.0f * Fc * Dc * Gc / (dot(n, in) * dot(n, out)),
+	return valCheck(glm::vec3(1.0f) * 0.25f * Fc * Dc * Gc / (dot(n, in) * dot(n, out)),
 		"CLEARCOAT BRDF STEP");
 }
 
