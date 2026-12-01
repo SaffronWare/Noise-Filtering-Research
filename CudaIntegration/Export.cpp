@@ -1,6 +1,6 @@
 #include "Export.h"
 
-void Exporter::RenderToPPM(const RenderData& render, std::string path, uint32_t accum = 0, std::string secpath = "")
+void Exporter::RenderToPPM(const RenderData& render, std::string path, uint32_t accum, std::string secpath)
 {
 	std::ofstream outFile(path);
 
@@ -33,6 +33,7 @@ void Exporter::RenderToPPM(const RenderData& render, std::string path, uint32_t 
 	if (secpath != "")
 	{
 		std::ofstream rndFile(secpath);
+		rndFile.precision(10);
 
 		if (rndFile.is_open())
 		{

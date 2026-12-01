@@ -64,7 +64,7 @@ RenderData Analysis::sampleConvergence(RenderConfig config, unsigned int max_ite
 			i += 1;
 		}
 
-		Exporter::RenderToPPM(prev, path + "render.ppm");
+		Exporter::RenderToPPM(prev, path + "render.ppm", max_iter * STEPS_PER_PASS, path + ".coco");
 
 		return prev;
 
