@@ -10,5 +10,5 @@
 
 namespace Exporter
 {
-	void RenderToPPM(const RenderData& rd, std::string path);
+	void RenderToPPM(const RenderData& rd, std::string path, uint32_t accum = 0, std::string secpath = "");
 };

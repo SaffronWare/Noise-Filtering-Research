@@ -19,16 +19,22 @@ __device__ glm::vec4 sample(HitInfo info, glm::vec3 outDirInwardFacing, uint32_t
 	// only issues arise when phi is close to 0,  so we can have some tolerance.
 
 	glm::vec3 reflected_dir = glm::reflect(outDirInwardFacing, info.n);
-	if (glm::dot(reflected_dir, rnd_dir) < 0.9999f)
+	if (glm::dot(reflected_dir, rnd_dir) < 0.9999999f)
 	{
 	
-		const float precision = 10000000;
 
-		float phi = acosf(roundf(glm::dot(rnd_dir, reflected_dir) * precision) / precision);
+		float phi = acosf(glm::dot(rnd_dir, reflected_dir));
 		glm::vec3 theta_comp = rnd_dir - cosf(phi) * reflected_dir;
 
 
-		float lambda = MPI - acosf(glm::round(glm::dot(reflected_dir, theta_comp)* precision) / precision);
+		glm::vec3 tangeant = glm::normalize(glm::cross(glm::cross(reflected_dir, theta_comp), info.n));
+		float lambda = MPI / 2.0f;
+		if (glm::dot(tangeant, theta_comp) < 0.0f)
+		{
+			tangeant = -tangeant;
+		}
+
+		lambda = acosf(glm::dot(tangeant, reflected_dir));
 		
 		float new_phi = lambda * glm::sign(phi) * glm::pow(glm::abs(phi / lambda), bias);
 		float pdf = 0.5f * sinf(phi) * glm::pow(glm::abs(lambda / phi), bias - 1.0f) / sinf(new_phi) / MPI / bias;
