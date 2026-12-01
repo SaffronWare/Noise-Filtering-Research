@@ -20,14 +20,26 @@ float Analysis::ComputeSSE(const RenderData& render, const RenderData& groundTru
 	return std::sqrtf(SSE / 3.0f / (float)(render.width * render.height));
 }
 
-RenderData Analysis::sampleConvergence(RenderConfig config, unsigned int max_iter,  std::string path)
+RenderData Analysis::sampleConvergence(RenderConfig config, unsigned int max_iter,  std::string path, std::string previous)
 {
 	std::ofstream outFile(path + ".txt");
 
 	if (outFile.is_open())
 	{
 
-		RenderData prev = render(config, 0, nullptr);
+		int curr_weight = 1;
+		RenderData prev;
+		if (previous != "")
+		{
+			prev = Exporter::loadOldRender(previous);
+			curr_weight = Exporter::loadOldRenderWeight(previous);
+
+		}
+		else
+		{
+
+			prev = render(config, 0, nullptr);
+		}
 		float SSE = 0.0f;
 		outFile << "-----RENDER ANALYSIS-----" << std::endl;
 		outFile << "SPP SSE\n";
@@ -39,8 +51,8 @@ RenderData Analysis::sampleConvergence(RenderConfig config, unsigned int max_ite
 		{
 
 			std::cout << "----------------------\n PROGRESS " << 100.0f * i / (float)(max_iter-1) << "%" << "\n";
-			outFile << (i + 1) * STEPS_PER_PASS << " ";
-			RenderData curr = render(config, i, &prev);
+			outFile << (i + curr_weight) * STEPS_PER_PASS << " ";
+			RenderData curr = render(config, i + curr_weight - 1, &prev);
 			std::cout << "COMPUTED RENDER" << std::endl;
 			SSE = Analysis::ComputeSSE(curr, prev);
 			std::cout << "COMPUTED SSE: " << SSE << std::endl;
@@ -57,14 +69,14 @@ RenderData Analysis::sampleConvergence(RenderConfig config, unsigned int max_ite
 		}
 		outFile << "DONE STEPS\n";
 
-		unsigned int i = 1;
+		unsigned int i = curr_weight;
 		for (RenderData& output : pastRenders)
 		{
 			outFile << STEPS_PER_PASS * i << " " << Analysis::ComputeSSE(output, prev) << "\n";
 			i += 1;
 		}
 
-		Exporter::RenderToPPM(prev, path + "render.ppm", max_iter * STEPS_PER_PASS, path + ".coco");
+		Exporter::RenderToPPM(prev, path + "render.ppm", (max_iter + curr_weight - 1) * STEPS_PER_PASS, path + ".coco");
 
 		return prev;
 

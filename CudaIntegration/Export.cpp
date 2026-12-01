@@ -61,3 +61,63 @@ void Exporter::RenderToPPM(const RenderData& render, std::string path, uint32_t 
 	}
 	
 }
+
+
+RenderData Exporter::loadOldRender(std::string path)
+{
+
+	RenderData data;
+	if (path != "")
+	{
+		std::ifstream rndFile(path);
+		rndFile.precision(10);
+
+		if (rndFile.is_open())
+		{
+			uint32_t accum;
+			rndFile >> accum;
+			rndFile >> data.width;
+			rndFile >> data.height;
+			data.alloc();
+			unsigned int pixel_start_index = 0u;
+			for (unsigned int j = 0; j < data.width; j++)
+			{
+				for (unsigned int i = 0; i < data.height; i++)
+				{
+					rndFile >> data.data[pixel_start_index];
+					rndFile >> data.data[pixel_start_index + 1];
+					rndFile >> data.data[pixel_start_index + 2];
+				
+
+					pixel_start_index += 3;
+				}
+
+			}
+		}
+		else
+		{
+			std::cerr << "Failed to export to custom render file\n";
+		}
+	}
+	return data;
+}
+
+int Exporter::loadOldRenderWeight(std::string path)
+{
+	if (path != "")
+	{
+		std::ifstream rndFile(path);
+		rndFile.precision(10);
+
+		if (rndFile.is_open())
+		{
+			uint32_t accum;
+			rndFile >> accum;
+			return accum / STEPS_PER_PASS;
+		}
+		else
+		{
+			std::cerr << "Failed to export to custom render file\n";
+		}
+	}
+}

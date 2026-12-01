@@ -7,7 +7,7 @@
 #include <cstdlib>
 
 #define MAX_TRACE_STEPS 10
-#define STEPS_PER_PASS 100
+#define STEPS_PER_PASS 1500
 #define IMPORTANCE_SAMPLING
 
 
@@ -15,7 +15,6 @@
 
 struct RenderData
 {
-	
 	unsigned int width;
 	unsigned int height;
 	float* data = nullptr;
