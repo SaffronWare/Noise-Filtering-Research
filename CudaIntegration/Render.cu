@@ -10,9 +10,9 @@ __device__ glm::vec4 sample(HitInfo info, glm::vec3 outDirInwardFacing, uint32_t
 {
 	glm::vec3 rnd_dir = randomHemisphere(state, info.n);
 
-	float alpha = 0.5f;
-	float beta = 0.75f;
-	float gamma = 0.75f;
+	float alpha = 1.5f;
+	float beta = 2.75f;
+	float gamma = 4.25f;
 
 	float bias = 1.0f +  alpha * info.mat.clearcoat + beta * info.mat.mettalic + gamma * (1.0f - info.mat.roughness);
 
@@ -29,39 +29,13 @@ __device__ glm::vec4 sample(HitInfo info, glm::vec3 outDirInwardFacing, uint32_t
 
 
 		glm::vec3 tangeant = glm::normalize(glm::cross(glm::cross(reflected_dir, theta_comp), info.n));
-		if (glm::any(glm::isnan(tangeant)) || glm::any(glm::isinf(tangeant)))
-		{
-			printf("tangeant is NAN\n");
-		}
+
+	
 		float lambda = MPI / 2.0f;
-		if (glm::dot(tangeant, theta_comp) < 0.0f)
-		{
-			tangeant = -tangeant;
-		}
 		
 		lambda = acosf(glm::clamp(glm::dot(tangeant, reflected_dir), -1.0f, 1.0f));
-		if (glm::isnan(lambda) || glm::isinf(lambda))
-		{
-			
-			printf("lambda is NAN\n");
-			printf("tx: %f, ty: %f, tz: %f\n", tangeant.x, tangeant.y, tangeant.z);
-			printf("dp %f\n", glm::dot(tangeant, reflected_dir));
-		}
-		
 		float new_phi = lambda * glm::sign(phi) * glm::pow(glm::abs(phi / lambda), bias);
 		float pdf = 0.5f * sinf(phi) * glm::pow(glm::abs(lambda / phi), bias - 1.0f) / sinf(new_phi) / MPI / bias;
-
-		if (glm::isnan(new_phi) || glm::isinf(new_phi))
-		{
-			printf("npi is NAN\n");
-			printf("lambda %f\n", lambda);
-			printf("phi %f\n", phi);
-		}
-		if (glm::isnan(pdf) || glm::isinf(pdf))
-		{
-			printf("pdf is NAN\n");
-		}
-
 		glm::vec3 new_dir = theta_comp * sinf(new_phi) / sinf(phi) + reflected_dir * cosf(new_phi);
 		//printf("length: %f", glm::length(new_dir));
 		return glm::vec4(new_dir, pdf);

@@ -11,6 +11,8 @@
 #define IMPORTANCE_SAMPLING
 
 
+//#define SAMPLING_DEBUG
+
 struct RenderData
 {
 	
