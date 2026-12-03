@@ -101,7 +101,8 @@ struct Scene
 
 	Scene() = default;
 	~Scene();
-	Scene(Scene&& other);
+	Scene(Scene&& other) noexcept;
 	Scene(const Scene& other);
 	Scene& operator=(const Scene& other);
+	Scene& operator=(Scene&& other) noexcept;
 };

@@ -29,7 +29,7 @@ Scene& Scene::operator=(const Scene& other)
 	return *this;
 }
 
-Scene::Scene(Scene&& other)
+Scene::Scene(Scene&& other) noexcept
 {
 	sspheres = other.sspheres;
 	splanes = other.splanes;
@@ -47,6 +47,34 @@ Scene::Scene(Scene&& other)
 	other.n_planes = 0;
 	other.n_rects = 0;
 
+	owner = other.owner;
+	other.owner = false;
+
+}
+
+Scene& Scene::operator=(Scene&& other) noexcept
+{
+	unLoad();
+	sspheres = other.sspheres;
+	splanes = other.splanes;
+	srects = other.srects;
+
+	n_spheres = other.n_spheres;
+	n_planes = other.n_planes;
+	n_rects = other.n_rects;
+
+	other.sspheres = nullptr;
+	other.splanes = nullptr;
+	other.srects = nullptr;
+
+	other.n_spheres = 0;
+	other.n_planes = 0;
+	other.n_rects = 0;
+
+	owner = other.owner;
+	other.owner = false;
+
+	return *this;
 }
 
 void Scene::Load(const std::vector<Sphere>& spheres,  const std::vector<Plane>& planes, const std::vector<Rect>& rects)
