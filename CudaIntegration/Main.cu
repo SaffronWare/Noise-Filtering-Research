@@ -12,6 +12,24 @@ int main()
 
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 	RenderConfig config = Setup();
-	RenderData data = Analysis::sampleConvergence(config, 200, "C:\\Users\\aryan\\SaffronWare\\Noise-Filtering-Path-Tracing\\Analysis\\converged");
+	
+	std::string analysispath = "C:\\Users\\aryan\\SaffronWare\\Noise-Filtering-Path-Tracing\\Analysis";
+	std::string curr_render = "sphere";
+
+
+	for (int i = 1; i <= 6; i++)
+	{
+		Analysis::sampleConvergence(config, 200, analysispath + "\\" + curr_render + "A" + std::to_string(i));
+	}
+
+	while (true) {
+		for (int i = 1; i <= 6; i++)
+		{
+			Analysis::sampleConvergence(config, 200, analysispath + "\\" + curr_render + "B", analysispath + "\\" + curr_render + "A" + std::to_string(i) + ".coco");
+
+			Analysis::sampleConvergence(config, 200, analysispath + "\\" + curr_render + "A", analysispath + "\\" + curr_render + "B" + std::to_string(i) + ".coco");
+			std::cout << "RUNNING ANALYSIS FOR: " << curr_render << std::endl;
+		}
+	}
 
 }

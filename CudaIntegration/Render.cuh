@@ -7,7 +7,7 @@
 #include <cstdlib>
 
 #define MAX_TRACE_STEPS 10
-#define STEPS_PER_PASS 1500
+#define STEPS_PER_PASS 10000
 #define IMPORTANCE_SAMPLING
 
 
